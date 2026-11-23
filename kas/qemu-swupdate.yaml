@@ -14,3 +14,7 @@ build_system: isar-rootless
 machine: qemuamd64-swupdate
 # using meta-demo/recipes-core/images/demo-image-swupdate_1.0.bb
 target: demo-image-swupdate
+
+local_conf_header:
+  swupdate-selfbuilt: |
+    SWUPDATE_SELFBUILT = "1"
