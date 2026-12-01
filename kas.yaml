@@ -25,8 +25,8 @@ repos:
       meta-isar:
 
   isar-cip-core:
-    url: https://gitlab.com/cip-project/cip-core/isar-cip-core.git
-    branch: master
+    url: https://gitlab.com/konrad.schwarz/isar-cip-core.git
+    branch: konrad-schwarz/oidc
 
 local_conf_header:
   debian-13.6-snapshot: |

@@ -72,6 +72,7 @@ LOCAL_SSH_PORT="22222"
 
 "${QEMU_PATH}"${QEMU} \
 	-serial mon:stdio \
-	-m ${MEM_SIZE} -netdev user,id=net,hostfwd=tcp:127.0.0.1:${LOCAL_SSH_PORT}-:22 \
+	-m ${MEM_SIZE}\
+	-netdev user,id=net,hostfwd=tcp:127.0.0.1:${LOCAL_SSH_PORT}-:22\
 	-drive file="${IMAGE_FILE}",discard=unmap,if=none,id=disk,format=raw \
 	${QEMU_EXTRA_ARGS} "$@"

@@ -12,6 +12,17 @@ HOSTNAME="${ISAR_DEMO_HOSTNAME}"
 echo "${HOSTNAME}" > /etc/hostname
 echo "127.0.1.1	${HOSTNAME}" >> /etc/hosts
 
+(
+	EXTRA_HOSTS="${ISAR_DEMO_EXTRA_HOSTS}"
+	IFS=\;
+	for entry in $EXTRA_HOSTS
+	do
+		[ -n "$entry" ] || continue
+		grep -qxF -e "$entry" /etc/hosts ||
+			printf '%s\n' "$entry" >> /etc/hosts
+	done
+)
+
 deb-systemd-helper enable systemd-resolved.service
 deb-systemd-helper enable systemd-timesyncd.service
 deb-systemd-helper enable systemd-networkd.service

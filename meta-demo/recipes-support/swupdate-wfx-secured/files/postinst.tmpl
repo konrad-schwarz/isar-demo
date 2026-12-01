@@ -1,0 +1,30 @@
+#!/bin/sh
+#
+# This software is a part of isar demo.
+# Copyright (c) Siemens AG, 2026
+#
+# SPDX-License-Identifier: MIT
+
+set -e
+
+if [ "$1" = "configure" ]; then
+	credential_tmp=/usr/share/immutable-data/var/lib/swupdate/credentials
+	install -d -m 0700 "$credential_tmp"
+	bash /usr/lib/swupdate/credential-helper \
+		--directory "$credential_tmp" store <<EOF
+wwwauth[]=Bearer realm="wfx"
+protocol=https
+host=${WFX_HOST}
+oauth2_scope=read:jobs write:jobs
+oauth2_grant_type=client_credentials
+oauth2_audience=wfx-southbound-api
+oauth2_client_id=${WFX_DEVICE_ID}
+oauth2_client_secret=${WFX_CLIENT_SECRET}
+password_expiry_utc=0
+oauth2_identity_provider=${WFX_IDENTITY_PROVIDER}
+oauth2_ca_cert=/etc/swupdate/ca.pem
+
+EOF
+fi
+
+#DEBHELPER#
