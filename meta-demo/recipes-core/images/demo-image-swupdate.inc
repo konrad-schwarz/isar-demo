@@ -13,6 +13,3 @@ IMAGE_INSTALL += "swupdate-config-${MACHINE}"
 
 # isar/meta/recipes-support/expand-on-first-boot
 IMAGE_INSTALL += "expand-on-first-boot"
-
-# meta-demo/recipes-support/swupdate-wfx-secured
-IMAGE_INSTALL += "swupdate-wfx-secured"

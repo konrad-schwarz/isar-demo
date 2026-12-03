@@ -1,0 +1,75 @@
+#!/bin/sh
+#
+# This software is a part of isar demo.
+# Copyright (c) Siemens AG, 2026
+#
+# SPDX-License-Identifier: MIT
+#
+# Manual steps:
+#   Copy .swu and .zck from build/tmp/deploy/images/.../*.swu to /var/lib/wfx/
+#   Run ./create-job.sh
+#   Optional: Connect target via ssh remote forward, port 8080 (add wfx.local to /etc/hosts)
+#   Follow progress with wfxctl job events | jq
+#   After "Activating", the device will reboot. Reconnect with remote forward
+
+set -eu
+
+: ${ARTIFACT:=${1:-build/tmp/deploy/images/qemuamd64-swupdate/demo-image-wfx-secured-update-debian-trixie-qemuamd64-swupdate.swu}}
+: ${WFX_DEVICE_ID:=3eb9312f-1d86-4669-a3e7-ccc69edb1dc0}
+: ${WFX_DOWNLOAD_BASE:=https://wfx.test:8443/download}
+if false
+then
+	SWU_DIR="${WFX_ARTIFACT_DIR:-/var/lib/wfx/files}"
+	ARTIFACT="${1:-${ARTIFACT:-}}"
+
+	if [ -z "${ARTIFACT}" ]; then
+	    ARTIFACT=$(find "${SWU_DIR}" -maxdepth 1 -name '*.swu' -type f | sort | tail -n 1)
+	fi
+
+	if [ -z "${ARTIFACT}" ] || [ ! -e "${ARTIFACT}" ]; then
+	    echo "FATAL: no .swu artifact found" >&2
+	    exit 1
+	fi
+fi
+
+secured_deployment=../wfx/contrib/secured-deployment
+wfxctl() {
+    command wfxctl\
+	--host https://wfx-mgmt.test:8443\
+	--tls-ca "$secured_deployment/state/certs/ca.pem"\
+	--header "Authorization: Bearer $(
+	jq -r .access_token "$secured_deployment"/wfx-admin-tokens.json)"\
+	"$@"
+}
+
+cp "$ARTIFACT" "$secured_deployment/files/"
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+if false
+then
+	cd -- "${SCRIPT_DIR}"
+fi
+
+if ! wfxctl workflow get --name wfx.workflow.dau.direct >/dev/null 2>&1; then
+    wfxctl workflow create "$SCRIPT_DIR/wfx.workflow.dau.direct.yml"
+fi
+
+cat <<EOF |
+{
+    "version": "1.0",
+    "type": [
+        "firmware"
+    ],
+    "artifacts": [
+        {
+            "name": "Firmware Update",
+            "version": "1.0",
+            "uri": "${WFX_DOWNLOAD_BASE}/$(basename "${ARTIFACT}")"
+        }
+    ]
+}
+EOF
+    wfxctl \
+        job create \
+        --client-id="$WFX_DEVICE_ID" \
+        --workflow=wfx.workflow.dau.direct -

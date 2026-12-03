@@ -1,0 +1,50 @@
+#! /bin/sh
+
+IMAGES='
+build/tmp/deploy/images/qemuamd64-swupdate/demo-image-wfx-secured-update-debian-trixie-qemuamd64-swupdate.swu
+build/tmp/deploy/images/qemuamd64-swupdate/demo-image-wfx-secured-debian-trixie-qemuamd64-swupdate.swu
+'
+
+secured_deployment=$(cd ../wfx/contrib/secured-deployment && pwd)
+wfxctl() {
+    command wfxctl\
+	--host https://wfx-mgmt.test:8443\
+	--tls-ca "$secured_deployment/state/certs/ca.pem"\
+	--header "Authorization: Bearer $(
+	jq -r .access_token "$secured_deployment"/wfx-admin-tokens.json)"\
+	"$@"
+}
+
+
+while true
+do
+	for i in $IMAGES
+	do
+		meta-demo/recipes-app/wfx-secured-example/files/create-job $i > job_definition ||
+			exit
+		job_id=$(jq -r '.id' < job_definition)
+
+		while true
+		do
+			sleep 10
+			wfxctl job get-status --id "$job_id" > job_status ||
+				exit
+			state=$(jq -r '.state' < job_status)
+			message=$(jq -r '.message' < job_status)
+
+			case $state in
+			TERMINATED)
+				printf '%s: %s\n' "$state" "$message"
+				exit 1
+				;;
+			ACTIVATED)
+				printf '%s: %s\n' "$state" "$message"
+				break
+				;;
+			*)
+				printf '%s: %s\n' "$state" "$message"
+				;;
+			esac
+		done
+	done
+done
