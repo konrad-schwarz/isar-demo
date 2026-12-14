@@ -10,6 +10,7 @@ inherit dpkg-raw
 
 ISAR_DEMO_HOSTNAME ?= "isar-demo"
 ISAR_DEMO_ETHERNET_IPV4 ?= ""
+ISAR_DEMO_EXTRA_HOSTS ?= ""
 
 SRC_URI += " \
     file://postinst.tmpl \
@@ -26,6 +27,7 @@ TEMPLATE_FILES += " \
 TEMPLATE_VARS += " \
     ISAR_DEMO_HOSTNAME \
     ISAR_DEMO_ETHERNET_IPV4 \
+    ISAR_DEMO_EXTRA_HOSTS \
     "
 
 # isar/meta/recipes-support/sshd-regen-keys

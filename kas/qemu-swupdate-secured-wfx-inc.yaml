@@ -1,0 +1,23 @@
+# This software is a part of isar demo.
+# Copyright (c) Siemens AG, 2026
+#
+# SPDX-License-Identifier: MIT
+
+header:
+  version: 17
+
+env:
+  E2E_DEVICE_CLIENT_SECRET: "CoQ7hoXfnDlHrMUcvXGIkHar0QsYdiQK9c6Pjn3hnfY="
+
+local_conf_header:
+  swupdate: |
+    SWUPDATE_SELFBUILT = "1"
+  swupdate-wfx-secured: |
+    # host[:port] as seen in WFX_URL, without scheme
+    WFX_HOST = "wfx.test:8443"
+    WFX_URL = "https://wfx.test:8443/api/wfx/v1"
+    WFX_IDENTITY_PROVIDER = "https://authelia.test:8443/api/oidc/token"
+
+    WFX_DEVICE_ID = "3eb9312f-1d86-4669-a3e7-ccc69edb1dc0"
+    # read from contrib/secured-deployment/state/wfx-client-1-secret
+    WFX_CLIENT_SECRET = "${E2E_DEVICE_CLIENT_SECRET}"
