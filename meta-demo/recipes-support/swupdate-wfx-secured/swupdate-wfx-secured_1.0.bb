@@ -8,8 +8,9 @@ MAINTAINER = "Konrad Schwarz <konrad.schwarz@siemens.com>"
 
 inherit dpkg-raw
 
+WFX_CAFILE_HOST ?= "ca.pem"
 SRC_URI = " \
-    file://ca.pem \
+    file://${WFX_CAFILE_HOST} \
     file://swupdate-wfx-secured.tmpfiles \
     file://postinst.tmpl \
     "

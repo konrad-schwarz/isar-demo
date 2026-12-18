@@ -1,8 +1,0 @@
-header:
-  version: 14
-overrides:
-  repos:
-    isar:
-      commit: aabb66eb0170bcd623ee4987472afebbcadf8f50
-    isar-cip-core:
-      commit: 3db877d5ed6c6a2992ddb706dfa0c94fe2016228
